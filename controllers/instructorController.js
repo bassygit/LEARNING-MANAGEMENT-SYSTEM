@@ -14,11 +14,11 @@ import { deleteFromCloudinary, getPublicIdFromUrl } from '../utils/cloudinaryHel
 export const getInstructorDashboard = async (req, res, next) => {
             try {
                         // get all courses by this instructor
-                        const courses = await course.find({ instructor: req.user.id });
+                        const courses = await Course.find({ instructorId: req.user.id });
 
                         // total students across all courses
                         const totalStudents = courses.reduce(
-                                    (total, course) => total + course.enrolledStudents.length, 0
+                                    (total, course) => total + course.enrolledStudentsId.length, 0
                         );
 
                         // total published courses
@@ -30,10 +30,10 @@ export const getInstructorDashboard = async (req, res, next) => {
                         // get recent enrollments across all instructor courses
                         const courseIds = courses.map(c => c._id);
                         const recentEnrollments = await Enrollment.find({
-                                    course: { $in: courseIds }
+                                    courseId: { $in: courseIds }
                         })
-                                    .populate('student', 'name email avatar')
-                                    .populate('course', 'title')
+                                    .populate('studentId', 'name email avatar')
+                                    .populate('courseId', 'title')
                                     .sort({ createdAt: -1 })
                                     .limit(5);
 

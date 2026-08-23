@@ -42,20 +42,20 @@ instructorRoutes.get('/dashboard', authMiddleware, instructorOnly, getInstructor
 instructorRoutes.post('/create', authMiddleware, instructorOnly, validate(createCourseSchema), thumbnailUpload.single('thumbnail'), createCourse);
 instructorRoutes.get('/courses', authMiddleware, instructorOnly, getInstructorCourses);
 instructorRoutes.get('/courses/:courseId', authMiddleware, instructorOnly, getSingleInstructorCourse);
-instructorRoutes.patch('/courses/:courseId', authMiddleware, instructorOnly, validate(updateCourseSchema), updateCourse);
-instructorRoutes.delete('/courses/:courseId', authMiddleware, instructorOnly, deleteCourse);
+instructorRoutes.patch('/courses/:courseId/update', authMiddleware, instructorOnly, validate(updateCourseSchema), updateCourse);
+instructorRoutes.delete('/courses/:courseId/delete', authMiddleware, instructorOnly, deleteCourse);
 instructorRoutes.patch('/courses/:courseId/publish', authMiddleware, instructorOnly, togglePublishCourse);
 
 // lesson management
-instructorRoutes.post('/courses/:courseId/lessons', authMiddleware, instructorOnly, validate(createLessonSchema), videoUpload.single("video"), createLesson);
+instructorRoutes.post('/courses/:courseId/create', authMiddleware, instructorOnly, validate(createLessonSchema), videoUpload.single("video"), createLesson);
 instructorRoutes.get('/courses/:courseId/lessons', authMiddleware, instructorOnly, getCourseLessons);
-instructorRoutes.put('/lessons/:lessonId', authMiddleware, instructorOnly, validate(updateLessonSchema), updateLesson);
-instructorRoutes.delete('/lessons/:lessonId', authMiddleware, instructorOnly, deleteLesson);
+instructorRoutes.put('/lessons/:lessonId/update', authMiddleware, instructorOnly, validate(updateLessonSchema), updateLesson);
+instructorRoutes.delete('/lessons/:lessonId/delete', authMiddleware, instructorOnly, deleteLesson);
 instructorRoutes.post('/lessons/:lessonId/resources', authMiddleware, instructorOnly, validate(uploadLessonResourceSchema), resourceUpload.single("raw"), uploadLessonResource)
 instructorRoutes.delete('/lessons/:lessonId/resources/:resourceId', authMiddleware, instructorOnly, deleteLessonResource)
 
 // quiz management
-instructorRoutes.post('/courses/:courseId/quizzes', authMiddleware, instructorOnly, validate(createQuizSchema), createQuiz);
+instructorRoutes.post('/courses/:courseId/createQuizzes', authMiddleware, instructorOnly, validate(createQuizSchema), createQuiz);
 instructorRoutes.get('/courses/:courseId/quizzes', authMiddleware, instructorOnly, getCourseQuizzes);
 instructorRoutes.delete('/quizzes/:quizId', authMiddleware, instructorOnly, deleteQuiz);
 
