@@ -183,7 +183,7 @@ export const deleteUser = async (req, res, next) => {
             }
 };
 
-// ---- STUDENT MANAGEMENT ----
+// STUDENT MANAGEMENT
 
 // GET /api/admin/students
 export const getAllStudents = async (req, res, next) => {

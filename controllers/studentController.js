@@ -46,6 +46,91 @@ export const getStudentDashboard = async (req, res, next) => {
                         next(error);
             }
 };
+
+//LEADERBOARD
+// GET /api/student/leaderboard?page=1&limit=5
+export const getWeeklyLeaderboard = async (req, res, next) => {
+            try {
+                        const page = parseInt(req.query.page) || 1;
+                        const limit = parseInt(req.query.limit) || 5;
+                        const skip = (page - 1) * limit;
+
+                        // start of the current calendar week (Monday, UTC midnight) —
+                        // same logic as getMyXp, kept consistent so "this week" means
+                        // the same thing everywhere in the app
+                        const now = new Date();
+                        const startOfWeek = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+                        const day = startOfWeek.getUTCDay();
+                        const diffToMonday = day === 0 ? 6 : day - 1;
+                        startOfWeek.setUTCDate(startOfWeek.getUTCDate() - diffToMonday);
+
+                        // sum each student's XP earned this week, sorted highest first —
+                        // this is the FULL sorted list (not yet paginated), so we can
+                        // also work out the current user's exact rank from it
+                        const rankings = await XpLog.aggregate([
+                                    { $match: { createdAt: { $gte: startOfWeek } } },
+                                    { $group: { _id: '$userId', weeklyXP: { $sum: '$amount' } } },
+                                    { $sort: { weeklyXP: -1 } },
+                                    {
+                                                $lookup: {
+                                                            from: 'users',
+                                                            localField: '_id',
+                                                            foreignField: '_id',
+                                                            as: 'user'
+                                                }
+                                    },
+                                    { $unwind: '$user' },
+                                    {
+                                                $project: {
+                                                            userId: '$_id',
+                                                            weeklyXP: 1,
+                                                            name: '$user.name',
+                                                            avatar: '$user.avatar'
+                                                }
+                                    }
+                        ]);
+
+                        const currentUserIndex = rankings.findIndex(
+                                    r => r.userId.toString() === req.user.id
+                        );
+
+                        const currentUserRank = currentUserIndex === -1
+                                    ? null
+                                    : {
+                                                rank: currentUserIndex + 1,
+                                                name: rankings[currentUserIndex].name,
+                                                xp: rankings[currentUserIndex].weeklyXP
+                                    };
+
+                        const pageResults = rankings.slice(skip, skip + limit).map((r, i) => ({
+                                    rank: skip + i + 1,
+                                    userId: r.userId,
+                                    name: r.name,
+                                    avatar: r.avatar,
+                                    xp: r.weeklyXP,
+                                    isCurrentUser: r.userId.toString() === req.user.id
+                        }));
+
+                        return res.status(200).json({
+                                    success: true,
+                                    data: {
+                                                leaderboard: pageResults,
+                                                currentUserRank, // present even if current user isn't on this page
+                                                pagination: {
+                                                            total: rankings.length,
+                                                            page,
+                                                            limit,
+                                                            totalPages: Math.ceil(rankings.length / limit)
+                                                }
+                                    }
+                        });
+
+            } catch (error) {
+                        next(error);
+            }
+};
+
+//MY BADGES
 export const getMyBadges = async (req, res, next) => {
             try {
                         const earned = await UserBadge.find({ userId: req.user.id });
